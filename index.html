@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#101215">
-<title>十秒播放器 v2.2</title>
+<title>十秒播放器 v2.3</title>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"PingFang TC",sans-serif;background:#101215;color:#f4f4f5}*{box-sizing:border-box}body{margin:0;padding:30px}main{max-width:1200px;margin:auto}header{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:22px}h1{font-size:23px;margin:0 0 7px;letter-spacing:1px}p{color:#a7abb3;font-size:14px;line-height:1.7;margin:0}button,select{font:inherit;color:inherit;background:#292e36;border:1px solid #424851;border-radius:10px;padding:10px 16px;cursor:pointer}button:hover{background:#3a424e}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #91b9ff;outline-offset:3px}.primary{background:#b5d0ff;color:#15243c;border:0;font-weight:600}.primary:hover{background:#d0e0ff}#stage{position:relative;border:1px solid #303640;border-radius:18px;overflow:hidden;background:#050607;display:flex;flex-direction:column;min-height:420px;aspect-ratio:16/10}#screen{position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden}video{width:100%;height:100%;position:absolute;object-fit:contain}#empty{z-index:1;text-align:center;padding:35px;pointer-events:none}#empty strong{font-size:26px;display:block;margin:16px 0 10px}#empty .symbol{font-size:48px;color:#b5d0ff}#controls{padding:14px 20px 17px;background:#191c22;z-index:2}#timeline{width:100%;accent-color:#b5d0ff;cursor:pointer;margin:0 0 12px}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.spacer{flex:1}#play{min-width:84px}.time{font-variant-numeric:tabular-nums;font-size:13px;color:#bbc0ca;white-space:nowrap}#volume{width:80px;accent-color:#b5d0ff}#name{margin:17px 0 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}#status{min-height:24px;color:#b5d0ff}footer{margin-top:20px;display:flex;gap:14px;flex-wrap:wrap;color:#a7abb3;font-size:13px}kbd{background:#262b33;padding:4px 7px;border:1px solid #424851;border-radius:5px;color:#e3e7ef}#toast{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%);background:#151a25db;border:1px solid #566278;border-radius:16px;padding:15px 25px;opacity:0;transition:opacity .15s;pointer-events:none;font-size:22px;z-index:3}#stage:fullscreen{width:100vw;height:100vh;border:0;border-radius:0;aspect-ratio:auto}#stage:-webkit-full-screen{width:100vw;height:100vh;border:0;border-radius:0}#stage.drag{border:2px solid #b5d0ff}@media(max-width:650px){body{padding:15px}header{align-items:flex-start}h1{font-size:20px}#stage{min-height:330px}#controls{padding:12px}.row{gap:7px}button,select{padding:9px 10px}#volume{width:65px}.time{width:100%;order:5;text-align:center}}
 
@@ -25,13 +25,15 @@ body.watching #controls{padding-bottom:max(17px,env(safe-area-inset-bottom));pad
 @media(pointer:coarse){button,select{min-height:44px}#timeline{min-height:28px}#volume{min-height:28px}}
 body.expanded #stage{position:fixed;inset:0;width:100%;height:100dvh;min-height:0;border:0;border-radius:0;aspect-ratio:auto;z-index:10}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#keyboard { width: 8.5rem; font: inherit; padding: 10px; color: inherit; background: #292e36; border: 1px solid #424851; border-radius: 10px; }
+#keyboard::placeholder { color: #d4d7dd; }
 </style>
 <main>
 <header><div><h1>十秒播放器</h1><p>把注意力留給影片。前後重聽，只差一個方向鍵。</p></div><button class="primary" id="open">開啟影片</button></header>
 <input id="file" type="file" accept="video/*,.mp4,.mov,.m4v,.webm,.mkv" hidden>
 <section tabindex="0" id="stage" aria-label="影片播放器">
 <div id="screen"><video id="video" playsinline preload="metadata" tabindex="-1"></video><div id="empty"><div class="symbol">▷</div><strong>選擇或拖入影片</strong><p>影片留在你的電腦，無需上傳。<br>建議使用 MP4；其他格式依瀏覽器支援。</p></div><div id="toast" aria-hidden="true"></div></div>
-<div id="controls"><input id="timeline" type="range" min="0" max="100" step="0.1" value="0" aria-label="影片進度"><div class="row"><button id="back" title="左方向鍵">↶ 10 秒</button><button id="play" class="primary" title="空白鍵">播放</button><button id="forward" title="右方向鍵">10 秒 ↷</button><span class="time" id="time">00:00 / 00:00</span><span class="spacer"></span><button id="keyboard" type="button" hidden>鍵盤</button><button id="change">更換影片</button><button id="mute" title="M：靜音" aria-label="切換靜音">音量</button><input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"><select id="rate" aria-label="播放速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button id="full" title="F：全螢幕">全螢幕</button></div><p id="keyboardStatus" hidden>v2.2 · 載入影片後，點一下「鍵盤」再按方向鍵或空白鍵。</p><div id="inlineStatus" role="status" aria-live="polite"></div></div>
+<div id="controls"><input id="timeline" type="range" min="0" max="100" step="0.1" value="0" aria-label="影片進度"><div class="row"><button id="back" title="左方向鍵">↶ 10 秒</button><button id="play" class="primary" title="空白鍵">播放</button><button id="forward" title="右方向鍵">10 秒 ↷</button><span class="time" id="time">00:00 / 00:00</span><span class="spacer"></span><input id="keyboard" type="text" inputmode="none" autocomplete="off" spellcheck="false" aria-label="鍵盤快捷鍵輸入區" aria-describedby="keyboardStatus" placeholder="點此接收鍵盤" hidden><button id="change">更換影片</button><button id="mute" title="M：靜音" aria-label="切換靜音">音量</button><input id="volume" type="range" min="0" max="1" step="0.05" value="1" aria-label="音量"><select id="rate" aria-label="播放速度"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option></select><button id="full" title="F：全螢幕">全螢幕</button></div><p id="keyboardStatus" hidden>v2.3 · 載入影片後，點一下「鍵盤」再按方向鍵或空白鍵。</p><div id="inlineStatus" role="status" aria-live="polite"></div></div>
 </section>
 <div id="name">尚未選擇影片</div><p id="status" role="status" aria-live="polite">iPad：以 Safari 開啟網站，透過分享選單加入主畫面。</p>
 <footer><span><kbd>←</kbd> 後退 10 秒</span><span><kbd>→</kbd> 前進 10 秒</span><span><kbd>↑</kbd>／<kbd>↓</kbd> 音量 ±5%</span><span><kbd>空白鍵</kbd> 播放／暫停</span><span><kbd>F</kbd> 全螢幕</span><span><kbd>M</kbd> 靜音</span><span><kbd>Esc</kbd> 離開全螢幕</span></footer>
@@ -49,12 +51,18 @@ function ipadDevice() {
   return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 }
-keyboard.addEventListener('click', () => {
-  focusPlayer();
+keyboard.addEventListener('focus', () => {
   keyboardStatus.hidden = false;
-  keyboardStatus.textContent = 'v2.2 · 等待按鍵。若毫無變化，請在 iPad 的輔助使用設定檢查「完整鍵盤操控」。';
+  keyboardStatus.textContent = 'v2.3 · 等待按鍵。可按方向鍵或空白鍵。';
 });
-function focusPlayer(){try{stage.focus({preventScroll:true});}catch(e){stage.focus();}}
+keyboard.addEventListener('blur', () => {
+  keyboardStatus.textContent = 'v2.3 · 點「點此接收鍵盤」恢復快捷鍵。';
+});
+keyboard.addEventListener('input', () => { keyboard.value = ''; });
+function focusPlayer(){
+  if (document.activeElement === keyboard) return;
+  try{stage.focus({preventScroll:true});}catch(e){stage.focus();}
+}
 function enableAudio() {
   if (!ipad) return Promise.resolve(true);
   try {
@@ -146,7 +154,7 @@ const legacyKeys = {32:'Space', 37:'ArrowLeft', 38:'ArrowUp', 39:'ArrowRight', 4
 window.addEventListener('keydown', event => {
   if (!objectURL || event.isComposing || event.metaKey || event.ctrlKey || event.altKey) return;
   const target = event.target;
-  if (target?.isContentEditable || target?.matches?.('textarea, input:not([type="range"])')) return;
+  if (target?.isContentEditable || (target !== keyboard && target?.matches?.('textarea, input:not([type="range"])'))) return;
 
   const key = keyAliases.get(event.key) || event.key;
   if (key === 'Escape' && ipad && document.body.classList.contains('watching')) {
@@ -160,7 +168,7 @@ window.addEventListener('keydown', event => {
   showControls();
   if (event.repeat && !code.startsWith('Arrow')) return;
   const [label, action] = shortcuts[code];
-  if (!keyboardStatus.hidden) keyboardStatus.textContent = 'v2.2 · 已收到 ' + label;
+  if (!keyboardStatus.hidden) keyboardStatus.textContent = 'v2.3 · 已收到 ' + label;
   action();
 }, true);
 for(const event of ['dragover','drop'])document.addEventListener(event,e=>e.preventDefault());
