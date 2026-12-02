@@ -1,4 +1,4 @@
-const CACHE = 'ten-second-player-v2.4';
+const CACHE = 'ten-second-player-v2.5';
 const ASSETS = ['./index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', event => {
