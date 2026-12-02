@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>十秒播放器鍵盤測試</title>
+<style>
+body { font: 1.1rem system-ui; line-height: 1.6; max-width: 36rem; margin: 2rem auto; padding: 0 1rem; }
+input, button { font: inherit; padding: .55rem; max-width: 100%; }
+</style>
+</head>
+<body>
+<h1>鍵盤測試</h1>
+<p>關閉「完整鍵盤操控」。先點「測試頁面焦點」，按一次右方向鍵、空白鍵和 A。再點文字欄位，按同樣三個鍵。</p>
+<p><button id="page" type="button">測試頁面焦點</button></p>
+<p><label for="input">測試文字欄位</label><br><input id="input" inputmode="none" autocomplete="off"></p>
+<p>收到的事件（最新在上）</p>
+<ol id="log"><li>尚未收到按鍵</li></ol>
+<script>const log = document.querySelector('#log');
+let count = 0;
+function record(event) {
+  if (count === 0) log.replaceChildren();
+  const entry = document.createElement('li');
+  const target = event.target.id === 'input' ? '文字欄位' : '頁面';
+  entry.textContent = [++count, target, event.type, JSON.stringify(event.key), event.code].join(' · ');
+  log.prepend(entry);
+  if (log.children.length > 12) log.lastElementChild.remove();
+}
+for (const type of ['keydown', 'keyup']) window.addEventListener(type, record, true);
+document.querySelector('#page').addEventListener('click', () => document.querySelector('#page').focus());
+</script>
+</body>
+</html>
